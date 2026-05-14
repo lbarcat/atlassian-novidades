@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlassian Novidades</title>
+<style>
+  :root {
+    color-scheme: light;
+    --blue: #0052CC;
+    --blue-light: #E6F0FF;
+    --blue-mid: #2684FF;
+    --green: #006644;
+    --green-light: #E3FCEF;
+    --amber: #974F0C;
+    --amber-light: #FFF7D6;
+    --red: #AE2A19;
+    --red-light: #FFECEB;
+    --purple: #403294;
+    --purple-light: #EAE6FF;
+    --gray: #42526E;
+    --gray-light: #F4F5F7;
+    --border: #DFE1E6;
+    --text: #172B4D;
+    --text-muted: #6B778C;
+    --white: #ffffff;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; color: var(--text); background: #F4F5F7; min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: var(--white); border-bottom: 1px solid var(--border); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 10; }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-logo { width: 28px; height: 28px; background: var(--blue); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .header-logo svg { width: 18px; height: 18px; fill: white; }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: background 0.13s; }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #0065FF; }
+  .btn-ghost { background: transparent; color: var(--gray); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--gray-light); }
+  .last-update { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #36B37E; display: inline-block; }
+
+  /* METRICS */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; padding: 16px 20px 0; }
+  .metric { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .metric-val { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1; }
+  .metric-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* FILTERS */
+  .filters { padding: 14px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 320px; }
+  .search-input { width: 100%; padding: 7px 12px 7px 32px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; color: var(--text); background: var(--white); outline: none; }
+  .search-input:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 2px rgba(38,132,255,0.18); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-chip { padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--white); color: var(--text-muted); transition: all 0.12s; }
+  .filter-chip:hover { border-color: var(--blue-mid); color: var(--blue); }
+  .filter-chip.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+
+  /* GRID */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; padding: 4px 20px 20px; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.13s, border-color 0.13s; }
+  .card:hover { border-color: #B3D4FF; box-shadow: 0 2px 8px rgba(0,82,204,0.08); }
+  .card.hidden { display: none; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.35; flex: 1; }
+  .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .card-link { font-size: 12px; color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .card-link:hover { text-decoration: underline; }
+
+  /* BADGES */
+  .badge { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 12px; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+  .b-new     { background: var(--blue-light); color: var(--blue); }
+  .b-rolling { background: var(--green-light); color: var(--green); }
+  .b-beta    { background: var(--amber-light); color: var(--amber); }
+  .b-security{ background: var(--red-light); color: var(--red); }
+  .b-attention{ background: var(--purple-light); color: var(--purple); }
+
+  /* PRODUCT TAG */
+  .prod-tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.02em; background: var(--gray-light); color: var(--gray); }
+
+  /* SECTION DIVIDERS */
+  .section-header { padding: 16px 20px 8px; display: flex; align-items: center; gap: 8px; }
+  .section-header h2 { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* TIMELINE SIDEBAR */
+  .layout { display: flex; gap: 0; }
+  .main-content { flex: 1; min-width: 0; }
+  .sidebar { width: 220px; flex-shrink: 0; padding: 16px 16px 16px 0; display: none; }
+  @media(min-width: 900px) { .sidebar { display: block; } }
+  .sidebar-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 12px; }
+  .sidebar-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 10px; }
+  .sidebar-item { font-size: 12px; color: var(--text-muted); padding: 4px 0; border-bottom: 1px solid var(--gray-light); display: flex; justify-content: space-between; align-items: center; }
+  .sidebar-item:last-child { border-bottom: none; }
+  .sidebar-count { font-weight: 700; color: var(--text); font-size: 13px; }
+  .progress-bar { height: 4px; border-radius: 4px; background: var(--gray-light); margin-top: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--blue); }
+
+  /* EMPTY STATE */
+  .empty-state { grid-column: 1/-1; text-align: center; padding: 40px 20px; color: var(--text-muted); }
+  .empty-state p { font-size: 15px; margin-top: 8px; }
+
+  /* FOOTER */
+  .footer { padding: 16px 20px; border-top: 1px solid var(--border); background: var(--white); margin-top: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .footer-text { font-size: 12px; color: var(--text-muted); }
+  .footer-link { color: var(--blue); text-decoration: none; }
+  .footer-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.53 2.11a.5.5 0 0 0-.86 0L6.09 10.03a.5.5 0 0 0 .43.75h9.96a.5.5 0 0 0 .43-.75L11.53 2.11zM5.09 13.28a.5.5 0 0 0-.86 0L.09 21.22A.5.5 0 0 0 .52 22h9.96a.5.5 0 0 0 .43-.78L5.09 13.28zm13.82 0a.5.5 0 0 0-.86 0l-5.34 7.94A.5.5 0 0 0 13.14 22H23.1a.5.5 0 0 0 .43-.78l-5.62-7.94z"/></svg>
+    </div>
+    <div>
+      <div class="header-title">Atlassian · Central de Novidades</div>
+      <div class="header-sub">Monitoramento de atualizações por produto</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="last-update"><span class="dot-live"></span> Semana de 27 abr – 4 mai 2026</span>
+    <button class="btn btn-ghost" onclick="window.open('https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026','_blank')">Ver fonte oficial ↗</button>
+    <button class="btn btn-primary" onclick="requestRefresh()">↺ Pedir atualização</button>
+  </div>
+</div>
+
+<!-- METRICS -->
+<div class="metrics">
+  <div class="metric"><div class="metric-val">11</div><div class="metric-label">Produtos atualizados</div></div>
+  <div class="metric"><div class="metric-val">27</div><div class="metric-label">Novidades no total</div></div>
+  <div class="metric"><div class="metric-val">6</div><div class="metric-label">Em rollout esta semana</div></div>
+  <div class="metric"><div class="metric-val">8</div><div class="metric-label">Funcionalidades de IA</div></div>
+  <div class="metric"><div class="metric-val">3</div><div class="metric-label">Betas abertos</div></div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <div class="search-wrap">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" class="search-input" placeholder="Buscar novidades..." id="searchInput" oninput="filterCards()">
+  </div>
+  <div class="filter-group" id="filterProd">
+    <span class="filter-chip active" data-filter="all" onclick="setProdFilter(this)">Todos</span>
+    <span class="filter-chip" data-filter="jira" onclick="setProdFilter(this)">Jira</span>
+    <span class="filter-chip" data-filter="confluence" onclick="setProdFilter(this)">Confluence</span>
+    <span class="filter-chip" data-filter="jsm" onclick="setProdFilter(this)">JSM</span>
+    <span class="filter-chip" data-filter="rovo" onclick="setProdFilter(this)">Rovo / IA</span>
+    <span class="filter-chip" data-filter="admin" onclick="setProdFilter(this)">Admin</span>
+    <span class="filter-chip" data-filter="security" onclick="setProdFilter(this)">Segurança</span>
+  </div>
+  <div class="filter-group" id="filterType">
+    <span class="filter-chip" data-type="rolling" onclick="setTypeFilter(this)">🔄 Rollout</span>
+    <span class="filter-chip" data-type="new" onclick="setTypeFilter(this)">✨ Novo</span>
+    <span class="filter-chip" data-type="beta" onclick="setTypeFilter(this)">🧪 Beta</span>
+    <span class="filter-chip" data-type="security" onclick="setTypeFilter(this)">🛡 Segurança</span>
+  </div>
+</div>
+
+<div class="layout">
+<div class="main-content">
+
+<!-- SECTION: JIRA -->
+<div class="section-header" id="sec-jira"><h2>Jira & Jira Plans</h2><div class="section-line"></div></div>
+<div class="grid">
+
+  <div class="card" data-prod="jira" data-type="rolling">
+    <div class="card-head">
+      <div class="card-title">Agentes de IA no Jira — Disponibilidade Geral</div>
+      <span class="badge b-rolling">Rollout</span>
+    </div>
+    <p class="card-desc">Agentes podem ser atribuídos a work items, mencionados em comentários via @, adicionados a workflows e colunas do board. Assign the agent from the Assignee field or summon it in a comment.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span><span class="prod-tag">IA</span></div>
+      <a class="card-link" href="https://support.atlassian.com/jira-software-cloud/docs/collaborate-on-work-items-with-ai-agents/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="rolling">
+    <div class="card-head">
+      <div class="card-title">Criar work items via Rovo Chat</div>
+      <span class="badge b-rolling">Rollout</span>
+    </div>
+    <p class="card-desc">Canvas no Rovo Chat dentro do Jira: descreva objetivos, receba sugestão de breakdown de tarefas, revise e adicione ao projeto com um clique. Acesse via Rovo Chat → "Preview".</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span><span class="prod-tag">Rovo</span></div>
+      <a class="card-link" href="https://support.atlassian.com/rovo/docs/explore-rovo-features/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="rolling">
+    <div class="card-head">
+      <div class="card-title">Nova experiência de criação de work items</div>
+      <span class="badge b-rolling">Rollout</span>
+    </div>
+    <p class="card-desc">Janela compacta com os campos essenciais para captura rápida. Expande automaticamente para layout completo quando há campos obrigatórios extras ou configurações avançadas.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira.platform" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Nova navegação lateral personalizável</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Elementos do topo migrados para sidebar customizável, alinhando o Jira com outras ferramentas modernas. Navegação horizontal por projeto e expansão/colapso para maximizar tela.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span></div>
+      <a class="card-link" href="https://support.atlassian.com/jira-software-cloud/docs/what-is-the-new-navigation-in-jira/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Drag & drop de colunas em Jira Plans</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Reordene colunas de campos na timeline do Plans arrastando o cabeçalho. Menu "..." em cada coluna para remover ou reorganizar instantaneamente.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira Plans</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Barra de ações em massa no issue navigator</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Nova toolbar aparece ao selecionar múltiplos issues (via checkbox, Ctrl/Cmd ou Shift). Edite campos ou mude status de todos simultaneamente sem abrir cada item.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Reparentar work items no list view</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Arraste e solte work items na visualização de lista para reestruturar a hierarquia sem perder o contexto. A hierarquia é atualizada imediatamente ao soltar o item.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="beta">
+    <div class="card-head">
+      <div class="card-title">Descrições geradas por IA via links do Confluence</div>
+      <span class="badge b-beta">Beta</span>
+    </div>
+    <p class="card-desc">Cole um link do Confluence na descrição de um work item e a IA gera a descrição automaticamente com base no contexto da página. Use "Improve description" → "Insert below" ou "Replace".</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span><span class="prod-tag">IA</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Rovo responde com informações da web</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Ative "Include web results" no chat do Rovo para respostas enriquecidas com dados atualizados da internet, além do conhecimento interno da empresa. Customize menu → "Include web results".</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira</span><span class="prod-tag">Rovo</span></div>
+      <a class="card-link" href="https://support.atlassian.com/rovo/docs/explore-rovo-features/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jira" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Focus areas em Jira Plans</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Visualize, filtre e agrupe work items por Focus area diretamente no Jira Plans. Integração com o app Focus para alinhar e organizar trabalho estratégico.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Jira Plans</span><span class="prod-tag">Focus</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION: CONFLUENCE -->
+<div class="section-header" id="sec-confluence"><h2>Confluence</h2><div class="section-line"></div></div>
+<div class="grid">
+
+  <div class="card" data-prod="confluence" data-type="rolling">
+    <div class="card-head">
+      <div class="card-title">Trigger de automação: issue criado no Jira</div>
+      <span class="badge b-rolling">Rollout</span>
+    </div>
+    <p class="card-desc">Novo gatilho no Confluence Automation que dispara uma regra ao criar um issue em projeto Jira específico. Conecta os dois produtos sem necessidade de ferramentas externas.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Confluence</span><span class="prod-tag">Automação</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#confluence" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="confluence" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Criação com Rovo — "Skip the Blank Page"</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Nova forma de criar e editar conteúdo no Confluence com IA: descreva o que quer e o Rovo gera docs, whiteboards ou databases automaticamente. Disponível em todo tipo de conteúdo.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Confluence</span><span class="prod-tag">Rovo</span></div>
+      <a class="card-link" href="https://community.atlassian.com/forums/Confluence-articles/Say-hello-to-the-new-way-to-create-and-edit-Confluence-content/ba-p/3190788" target="_blank">Community post ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="confluence" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Synced Blocks (substitui Excerpts)</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Blocos sincronizados entre páginas no Confluence Cloud. Mantém conteúdo consistente em múltiplos locais sem duplicação manual. Substitui a funcionalidade Excerpts.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Confluence</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#confluence" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="confluence" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Classificação padrão de conteúdo na org</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Admins aplicam nível de classificação padrão para todo conteúdo não classificado no Confluence da organização, via Administração Atlassian → Products → Confluence.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Confluence</span><span class="prod-tag">Admin</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#confluence" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION: JSM -->
+<div class="section-header" id="sec-jsm"><h2>Jira Service Management</h2><div class="section-line"></div></div>
+<div class="grid">
+
+  <div class="card" data-prod="jsm" data-type="beta">
+    <div class="card-head">
+      <div class="card-title">Customer provisioning — beta aberto</div>
+      <span class="badge b-beta">Beta aberto</span>
+    </div>
+    <p class="card-desc">Sincronize e gerencie clientes do portal JSM via SCIM com seu provedor de identidade. Suporte a criação, atualização e desativação automáticas. Inclui orgs read-only sincronizadas do IdP.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">JSM</span><span class="prod-tag">SCIM</span></div>
+      <a class="card-link" href="https://support.atlassian.com/provisioning-users/docs/understand-customer-provisioning-for-jira-service-management/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jsm" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Backup e restore de Assets no JSM</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">O Assets do Jira Service Management agora está incluído nos processos de backup e restore do Atlassian Cloud. Configure nas permissões de backup do seu site JSM.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">JSM</span><span class="prod-tag">Assets</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira.service.management" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jsm" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Nova gestão de canais do agente virtual</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Hub único para todas as configurações de canal do agente virtual. Visibilidade centralizada de todos os canais conectados e teste unificado de intents no web preview.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">JSM</span><span class="prod-tag">IA</span></div>
+      <a class="card-link" href="https://support.atlassian.com/jira-service-management-cloud/docs/use-the-virtual-agent-in-your-customer-channels/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="jsm" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Customização expandida da help center</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Admins redesenham a home da help center: ocultam seções, reordenam, adicionam layouts e imagens. Novo design moderno em todas as páginas. Acesse via Customize → Edit page layout.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">JSM</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#jira.service.management" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION: ROVO -->
+<div class="section-header" id="sec-rovo"><h2>Rovo & IA</h2><div class="section-line"></div></div>
+<div class="grid">
+
+  <div class="card" data-prod="rovo" data-type="beta">
+    <div class="card-head">
+      <div class="card-title">Rovo Desktop — beta aberto (macOS e Windows)</div>
+      <span class="badge b-beta">Beta aberto</span>
+    </div>
+    <p class="card-desc">Rovo agora disponível como app desktop nativo em macOS e Windows. Acesse busca, chat e agentes sem precisar abrir o browser. Marco importante no roadmap do Rovo.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Rovo</span><span class="prod-tag">Desktop</span></div>
+      <a class="card-link" href="https://community.atlassian.com/forums/Rovo-articles/Rovo-Desktop-Entering-Open-Beta/ba-p/3232121" target="_blank">Community post ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="rovo" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Permissões granulares do Rovo MCP server</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Controle por intenção (Read, Write, Search) para cada app (Jira, Confluence, Bitbucket). Opção de aplicar automaticamente a novas permissões futuras. Admin → Rovo → Rovo MCP server → Permissions.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Rovo</span><span class="prod-tag">MCP</span><span class="prod-tag">Admin</span></div>
+      <a class="card-link" href="https://support.atlassian.com/security-and-access-policies/docs/Configure-Atlassian-Rovo-MCP-server-permission/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="rovo" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Controle de conteúdo do SharePoint no Rovo</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Escolha quais arquivos do SharePoint são indexados pelo Rovo, filtrados por data. Configure frequência de atualização diretamente no Admin Hub → Settings → Rovo → Microsoft SharePoint connector.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Rovo</span><span class="prod-tag">SharePoint</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#atlassian.administration" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="rovo" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Gráfico unificado de usuários ativos de IA</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">"Active Atlassian Intelligence users" e "Active Rovo users" unificados em "Active AI users". Visão única e simplificada de toda atividade de IA na organização. Security → Insights → AI usage.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Rovo</span><span class="prod-tag">Admin</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#atlassian.administration" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="rovo" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Visibilidade de objetos indexados por connector</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Admins visualizam a quantidade exata de objetos indexados por cada connector de terceiros do Rovo diretamente na Administração Atlassian. Útil para monitorar cotas de uso.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Rovo</span><span class="prod-tag">Admin</span></div>
+      <a class="card-link" href="https://support.atlassian.com/rovo/docs/rovo-usage-limits/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="rovo" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Nova navegação de controles de IA na administração</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Configurações do Rovo reorganizadas em seção dedicada no sidebar da administração Atlassian. Agrupa acesso, MCP server, settings e insights em uma única área de navegação.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Rovo</span><span class="prod-tag">Admin</span></div>
+      <a class="card-link" href="https://support.atlassian.com/organization-administration/docs/manage-rovo-access/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION: ADMIN -->
+<div class="section-header" id="sec-admin"><h2>Administração</h2><div class="section-line"></div></div>
+<div class="grid">
+
+  <div class="card" data-prod="admin" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Teamwork Collection disponível</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Trial gratuito de 30 dias do pacote Jira + Confluence + Loom + Rovo agents. Inicie pelo fluxo "Add app" na Administração Atlassian. Enterprise pode contatar parceiro/vendas.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Admin</span><span class="prod-tag">Licença</span></div>
+      <a class="card-link" href="https://www.atlassian.com/collections/teamwork" target="_blank">Saiba mais ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="admin" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Portfolio Insights — beta</div>
+      <span class="badge b-beta">Beta</span>
+    </div>
+    <p class="card-desc">Visão centralizada do portfólio Atlassian com detecção automática de instâncias Data Center e Cloud. Insights de saúde, prontidão para migração e otimização. Admin → Settings → Portfolio insights.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Admin</span><span class="prod-tag">Migração</span></div>
+      <a class="card-link" href="https://support.atlassian.com/portfolio-insights/docs/get-started-with-portfolio-insights/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="admin" data-type="new">
+    <div class="card-head">
+      <div class="card-title">System Health — disponibilidade geral</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Dashboard personalizado com status de apps, incidentes por site, alertas por e-mail e postmortems. Gratuito para todos os planos cloud. Admin → Insights → System Health.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Admin</span><span class="prod-tag">Monitoramento</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#atlassian.administration" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="admin" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Campos customizados para perfis de equipe</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Admins definem metadados customizados (texto, número, select, usuário) para perfis de equipes — centros de custo, localização, etc. Teams Settings → Create field.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Admin</span><span class="prod-tag">Teams</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#teams" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="admin" data-type="new">
+    <div class="card-head">
+      <div class="card-title">Tabelas melhoradas na administração</div>
+      <span class="badge b-new">Novo</span>
+    </div>
+    <p class="card-desc">Redimensionamento, reordenação e fixação de colunas em 15 telas da administração (usuários, grupos, equipes, contas de serviço). Passe o mouse sobre o cabeçalho para ativar.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Admin</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#atlassian.administration" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION: SECURITY -->
+<div class="section-header" id="sec-security"><h2>Segurança & Compliance</h2><div class="section-line"></div></div>
+<div class="grid">
+
+  <div class="card" data-prod="security" data-type="security">
+    <div class="card-head">
+      <div class="card-title">IP allowlisting por país</div>
+      <span class="badge b-security">Segurança</span>
+    </div>
+    <p class="card-desc">Crie políticas que restringem acesso a apps Atlassian por país de origem, além de IPs específicos. Reforça compliance e segurança geográfica. Security → Device security → IP allowlist → Location.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Segurança</span><span class="prod-tag">Guard</span></div>
+      <a class="card-link" href="https://support.atlassian.com/security-and-access-policies/docs/specify-ip-addresses-for-product-access/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="security" data-type="security">
+    <div class="card-head">
+      <div class="card-title">IP allowlisting para experiências Rovo</div>
+      <span class="badge b-security">Segurança</span>
+    </div>
+    <p class="card-desc">Controle quais IPs podem acessar Rovo Search, Chat e demais funcionalidades. Disponível a partir do plano Premium (Jira, JSM, Confluence, Compass) ou Enterprise para Analytics.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Rovo</span><span class="prod-tag">Segurança</span></div>
+      <a class="card-link" href="https://support.atlassian.com/security-and-access-policies/docs/specify-ip-addresses-for-product-access/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="security" data-type="security">
+    <div class="card-head">
+      <div class="card-title">Bloqueio de download de arquivos anexados</div>
+      <span class="badge b-security">Segurança</span>
+    </div>
+    <p class="card-desc">A regra de exportação de dados agora também bloqueia o download de anexos no Confluence e Jira. Afeta políticas existentes que já bloqueiam exportação. Requer Atlassian Guard Standard.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Segurança</span><span class="prod-tag">Guard</span></div>
+      <a class="card-link" href="https://support.atlassian.com/security-and-access-policies/docs/prevent-attachment-downloads/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="security" data-type="security">
+    <div class="card-head">
+      <div class="card-title">Revogação automática de API keys inativas</div>
+      <span class="badge b-security">Segurança</span>
+    </div>
+    <p class="card-desc">Novas ações em regras de automação para revogar API keys e tokens inativas automaticamente, com período de inatividade configurável. Disponível apenas no plano Enterprise.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Segurança</span><span class="prod-tag">Enterprise</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#atlassian.administration" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="security" data-type="security">
+    <div class="card-head">
+      <div class="card-title">Bloqueio de acesso via browser mobile</div>
+      <span class="badge b-security">Segurança</span>
+    </div>
+    <p class="card-desc">Atlassian Guard permite bloquear acesso a apps via browsers móveis, forçando uso apenas pelos apps nativos aprovados. Security → User security → Access policies → Block.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">Segurança</span><span class="prod-tag">Guard</span><span class="prod-tag">Mobile</span></div>
+      <a class="card-link" href="https://support.atlassian.com/security-and-access-policies/docs/block-app-access-from-mobile-browsers/" target="_blank">Documentação ↗</a>
+    </div>
+  </div>
+
+  <div class="card" data-prod="security" data-type="security">
+    <div class="card-head">
+      <div class="card-title">⚠️ Expiração de chaves SCIM legadas</div>
+      <span class="badge b-attention">Atenção</span>
+    </div>
+    <p class="card-desc">Chaves SCIM criadas antes de 01/01/2025 expiram entre maio e novembro de 2026. Verifique e rotacione suas chaves em Atlassian Administration para evitar interrupções no provisionamento.</p>
+    <div class="card-footer">
+      <div class="card-tags"><span class="prod-tag">SCIM</span><span class="prod-tag">Ação necessária</span></div>
+      <a class="card-link" href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026#atlassian.administration" target="_blank">Release notes ↗</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- EMPTY STATE -->
+<div id="emptyState" style="display:none;" class="grid">
+  <div class="empty-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6B778C" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <p>Nenhuma novidade encontrada para este filtro.</p>
+  </div>
+</div>
+
+</div><!-- /main-content -->
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div style="padding: 16px 0 0;">
+    <div class="sidebar-card">
+      <div class="sidebar-title">Por produto</div>
+      <div class="sidebar-item"><span>Jira</span><span class="sidebar-count">10</span></div>
+      <div class="sidebar-item"><span>Confluence</span><span class="sidebar-count">4</span></div>
+      <div class="sidebar-item"><span>JSM</span><span class="sidebar-count">4</span></div>
+      <div class="sidebar-item"><span>Rovo / IA</span><span class="sidebar-count">6</span></div>
+      <div class="sidebar-item"><span>Admin</span><span class="sidebar-count">5</span></div>
+      <div class="sidebar-item"><span>Segurança</span><span class="sidebar-count">6</span></div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">Por tipo</div>
+      <div class="sidebar-item">
+        <span>✨ Novo</span><span class="sidebar-count">18</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:67%"></div></div>
+      <div class="sidebar-item" style="margin-top:8px">
+        <span>🔄 Rollout</span><span class="sidebar-count">6</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:22%;background:#36B37E"></div></div>
+      <div class="sidebar-item" style="margin-top:8px">
+        <span>🧪 Beta</span><span class="sidebar-count">3</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:11%;background:#FF8B00"></div></div>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">Links úteis</div>
+      <a href="https://confluence.atlassian.com/cloud/blog/2026/05/atlassian-cloud-changes-apr-27-to-may-4-2026" target="_blank" style="display:block;font-size:12px;color:#0052CC;text-decoration:none;padding:5px 0;border-bottom:1px solid #F4F5F7">Release notes completas ↗</a>
+      <a href="https://community.atlassian.com/forums/Rovo/ct-p/rovo-atlassian-intelligence" target="_blank" style="display:block;font-size:12px;color:#0052CC;text-decoration:none;padding:5px 0;border-bottom:1px solid #F4F5F7">Comunidade Rovo ↗</a>
+      <a href="https://community.atlassian.com/forums/Jira-questions/qa-p/jira-questions" target="_blank" style="display:block;font-size:12px;color:#0052CC;text-decoration:none;padding:5px 0;border-bottom:1px solid #F4F5F7">Comunidade Jira ↗</a>
+      <a href="https://community.atlassian.com/forums/Jira-Service-Management/ct-p/jira-service-desk" target="_blank" style="display:block;font-size:12px;color:#0052CC;text-decoration:none;padding:5px 0;border-bottom:1px solid #F4F5F7">Comunidade JSM ↗</a>
+      <a href="https://community.atlassian.com/forums/Confluence/ct-p/confluence" target="_blank" style="display:block;font-size:12px;color:#0052CC;text-decoration:none;padding:5px 0;">Comunidade Confluence ↗</a>
+    </div>
+  </div>
+</div>
+
+</div><!-- /layout -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-text">Fonte: <a class="footer-link" href="https://confluence.atlassian.com/cloud/blog" target="_blank">Atlassian Cloud Blog</a> · Semana de 27 abr – 4 mai 2026 · Atualizado por Claude</div>
+  <button class="btn btn-primary" onclick="requestRefresh()">↺ Solicitar nova atualização</button>
+</div>
+
+<script>
+let activeProd = 'all';
+let activeType = null;
+
+function setProdFilter(el) {
+  document.querySelectorAll('#filterProd .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeProd = el.dataset.filter;
+  activeType = null;
+  document.querySelectorAll('#filterType .filter-chip').forEach(c => c.classList.remove('active'));
+  filterCards();
+}
+
+function setTypeFilter(el) {
+  const same = el.classList.contains('active');
+  document.querySelectorAll('#filterType .filter-chip').forEach(c => c.classList.remove('active'));
+  if (!same) { el.classList.add('active'); activeType = el.dataset.type; }
+  else { activeType = null; }
+  filterCards();
+}
+
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  let visibleCount = 0;
+  document.querySelectorAll('.card').forEach(card => {
+    const prod = card.dataset.prod;
+    const type = card.dataset.type;
+    const text = card.innerText.toLowerCase();
+    const matchProd = activeProd === 'all' || prod === activeProd;
+    const matchType = !activeType || type === activeType;
+    const matchQ = !q || text.includes(q);
+    const visible = matchProd && matchType && matchQ;
+    card.classList.toggle('hidden', !visible);
+    if (visible) visibleCount++;
+  });
+  document.getElementById('emptyState').style.display = visibleCount === 0 ? 'grid' : 'none';
+  document.querySelectorAll('.section-header').forEach(sec => {
+    const id = sec.id.replace('sec-', '');
+    const hasVisible = [...document.querySelectorAll(`.card[data-prod="${id}"]`)].some(c => !c.classList.contains('hidden'));
+    sec.style.display = hasVisible ? 'flex' : 'none';
+  });
+}
+
+function requestRefresh() {
+  if (typeof sendPrompt === 'function') {
+    sendPrompt('Por favor, busque as novidades mais recentes da Atlassian e atualize meu painel com as últimas mudanças do Atlassian Cloud Blog e comunidade.');
+  }
+}
+</script>
+
+</body>
+</html>
